@@ -86,6 +86,12 @@ h1 em{font-style:normal;color:var(--pri);}
 .opt.on{border-color:var(--pri);background:var(--pri-soft);}
 .opt.on .k{color:var(--pri);}
 .opt.on .v{color:#1836A8;}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);}
+.opt.right .k,.opt.right .v{color:#08694A;}
+.opt.right.on{border-color:var(--ok);background:var(--ok-soft);}
+.ansToggle{align-self:flex-end;font-size:12.5px;font-weight:650;color:var(--pri);
+  padding:8px 2px 0;background:none;}
+.ansToggle.shown{color:var(--ok);}
 .nav2{display:flex;gap:11px;padding-top:16px;}
 .nav2 .btn{flex:1;height:50px;font-size:15.5px;}
 .submitbtn{font-size:13px;font-weight:650;color:var(--pri);border:1.4px solid #C9D5FF;
@@ -306,7 +312,8 @@ const S = {
   list: [],      // 本次抽到的题
   picks: [],     // 每题用户选的 index，-1 表示未答
   idx: 0,
-  open: {}       // 结果页展开状态
+  open: {},      // 结果页展开状态
+  showAns: new Set()   // 答题页已显示答案的题
 };
 
 function saveMastered(){ LS.set('mastered:' + BANK.id, [...mastered]); }
@@ -480,10 +487,14 @@ function viewQuiz(){
   const isMulti = q.type === 'multi';
   const isFill = q.type === 'fill';
   const typeName = isFill ? '填空题' : (isMulti ? '多选题' : (q.type === 'judge' ? '判断题' : '单选题'));
+  const shown = !!(S.showAns && S.showAns.has(q.id));
+  const ansSet = new Set(q.answer);
 
   const opts = q.options.map((t, i) => {
     const k = 'ABCD'[i];
-    return `<button class="opt ${picked.includes(i)?'on':''}" data-act="pick" data-v="${i}">
+    const on = picked.includes(i);
+    const rt = shown && ansSet.has(i);
+    return `<button class="opt ${on ? 'on' : ''}${rt ? ' right' : ''}" data-act="pick" data-v="${i}">
       <span class="k">（${k}）</span><span class="v">${esc(t)}</span>
     </button>`;
   }).join('');
@@ -513,6 +524,11 @@ function viewQuiz(){
 
     <div class="stem">${esc(q.stem)}</div>
     ${isFill ? `<div class="fills">${fillInputs}</div>` : `<div class="opts">${opts}</div>`}
+    <button class="ansToggle ${shown ? 'shown' : ''}" data-act="toggleAns">
+      ${shown
+        ? '答案：' + (isFill ? q.answer.map(esc).join('　/　') : [...q.answer].sort((a,b)=>a-b).map(i=>'ABCD'[i]).join('')) + '　·　点击隐藏'
+        : '看答案'}
+    </button>
 
     <div class="spacer"></div>
 
@@ -793,6 +809,7 @@ function begin(list){
   S.list = list;
   S.picks = list.map(q => q.type === 'fill' ? q.answer.map(() => '') : []);
   S.idx = 0;
+  S.showAns = new Set();
   S.view = 'quiz';
   render();
 }
@@ -872,6 +889,14 @@ $app.addEventListener('click', e => {
     } else {
       S.picks[S.idx] = (S.picks[S.idx].length === 1 && S.picks[S.idx][0] === v) ? [] : [v];
     }
+    render(true);
+    return;
+  }
+  if (act === 'toggleAns'){
+    const q = S.list[S.idx];
+    if (!q) return;
+    if (!S.showAns) S.showAns = new Set();
+    if (S.showAns.has(q.id)) S.showAns.delete(q.id); else S.showAns.add(q.id);
     render(true);
     return;
   }
