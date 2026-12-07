@@ -81,11 +81,10 @@ h1 em{font-style:normal;color:var(--pri);}
 .fillin:focus{border-color:var(--pri);background:#FBFCFF;}
 .opt{display:flex;gap:12px;padding:15px 16px;border:1.4px solid var(--line);border-radius:14px;background:#fff;width:100%;text-align:left;}
 .opt:active{background:var(--line2);}
-.opt .k{width:27px;height:27px;border-radius:8px;background:var(--line2);color:var(--ink2);
-  font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:center;flex:none;}
+.opt .k{flex:none;font-size:15.5px;font-weight:650;color:var(--ink2);line-height:1.5;padding-top:2px;}
 .opt .v{font-size:15.5px;line-height:1.55;padding-top:3px;flex:1;}
 .opt.on{border-color:var(--pri);background:var(--pri-soft);}
-.opt.on .k{background:var(--pri);color:#fff;}
+.opt.on .k{color:var(--pri);}
 .opt.on .v{color:#1836A8;}
 .nav2{display:flex;gap:11px;padding-top:16px;}
 .nav2 .btn{flex:1;height:50px;font-size:15.5px;}
@@ -485,7 +484,7 @@ function viewQuiz(){
   const opts = q.options.map((t, i) => {
     const k = 'ABCD'[i];
     return `<button class="opt ${picked.includes(i)?'on':''}" data-act="pick" data-v="${i}">
-      <span class="k">${k}</span><span class="v">${esc(t)}</span>
+      <span class="k">（${k}）</span><span class="v">${esc(t)}</span>
     </button>`;
   }).join('');
 
